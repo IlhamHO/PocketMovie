@@ -1,9 +1,5 @@
 package eu.epfc.pocketmovie.ui.components
 
-import android.inputmethodservice.Keyboard
-import android.widget.ImageView
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,8 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import com.squareup.picasso.Picasso
 import eu.epfc.pocketmovie.model.Movie
 
 @Composable
@@ -66,17 +60,3 @@ fun MovieItem(movie: Movie, modifier: Modifier){
     }
 }
 
-@Composable
-fun PicassoImage(url: String, modifier: Modifier = Modifier) {
-    AndroidView(
-        factory = { context ->
-            ImageView(context).apply {
-                scaleType = ImageView.ScaleType.CENTER_CROP
-            }
-        },
-        modifier = modifier,
-        update = {
-            Picasso.get().load(url).into(it)
-        }
-    )
-}

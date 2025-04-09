@@ -12,17 +12,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import eu.epfc.pocketmovie.model.MovieRepository
+import eu.epfc.pocketmovie.ui.screens.MainScreen
+import eu.epfc.pocketmovie.ui.screens.MovieListScreen
 import eu.epfc.pocketmovie.ui.theme.PocketMovieTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        MovieRepository.initDatabase(applicationContext)
-
         setContent {
             PocketMovieTheme {
-
+                MainScreen()
             }
         }
     }

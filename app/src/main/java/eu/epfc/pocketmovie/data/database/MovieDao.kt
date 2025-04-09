@@ -6,10 +6,10 @@ import androidx.room.Upsert
 @Dao
 interface MovieDao {
 
-    @Query("SELECT * FROM movie_table")
+    @Query("SELECT * FROM movies")
     suspend fun getMovieList(): List<MovieEntity>
 
-    @Query("SELECT * FROM movie_table WHERE id = :id")
+    @Query("SELECT * FROM movies WHERE id = :id")
     suspend fun getMovieById(id: Int): MovieEntity
 
     @Upsert

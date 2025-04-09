@@ -71,4 +71,9 @@ dependencies {
     implementation ("androidx.room:room-ktx:2.6.0")
     // Picasso pour charger les images depuis une URL
     implementation("com.squareup.picasso:picasso:2.71828")
+    // Dagger - Hilt
+    implementation("com.google.dagger:hilt-android:2.48")
+    kapt("com.google.dagger:hilt-compiler:2.44")
+    kapt("androidx.hilt:hilt-compiler:1.1.0")
+    implementation("androidx.hilt:hilt-navigation-compose:1.1.0")
 }

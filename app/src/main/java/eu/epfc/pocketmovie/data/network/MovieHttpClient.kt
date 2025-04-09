@@ -13,5 +13,13 @@ interface MovieHttpClient {
         @Query("page") page: Int,
         @Query("api_key") apikey: String = Constants.API_KEY
     ) : MovieResponse
+/*
+    @GET("movie/{id}")
+    suspend fun getMovieDetail(
+        @Path("id") id: Int,
+        @Query("api_key") apikey: String = Constants.API_KEY
+    ) : MovieDto
+
+ */
 
 }

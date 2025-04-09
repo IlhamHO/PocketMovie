@@ -6,7 +6,6 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 
 object MovieService {
     private const val baseURL = Constants.BASE_URL
-    private const val API_KEY = Constants.API_KEY
     val movieClient : MovieHttpClient
 
     init {
