@@ -33,13 +33,16 @@ object MovieRepository {
 
     suspend fun getMovieList(page: Int): List<Movie> {
         fetchResult.value = MovieResult.LOADING
-        val movieListFromDB = movieDatabase?.let { theDatabase ->
-            theDatabase.movieDao().getMovieList()
+        if(page == 1){
+            val movieListFromDB = movieDatabase?.let { theDatabase ->
+                theDatabase.movieDao().getMovieList()
+            }
+            if (!movieListFromDB.isNullOrEmpty()) {
+                movieList.value = movieListFromDB.map { movieEntity -> movieEntity.toMovie() }
+                return movieList.value
+            }
         }
-        if (!movieListFromDB.isNullOrEmpty()) {
-            movieList.value = movieListFromDB.map { movieEntity -> movieEntity.toMovie() }
-            return movieList.value
-        }
+
 
         try {
             val movieListFromApi = movieApi.getPopularMovies(page, Constants.API_KEY)

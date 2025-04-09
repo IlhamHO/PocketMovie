@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 class MovieViewModel(context: Context) : ViewModel() {
     var popularMovieList : MutableState<List<Movie>> = mutableStateOf(listOf())
     private val repository : MovieRepository = MovieRepository
+    private var currentPage = 1
 
     init {
         viewModelScope.launch {
@@ -25,7 +26,15 @@ class MovieViewModel(context: Context) : ViewModel() {
 
     fun getMovieList(){
         viewModelScope.launch {
-            popularMovieList.value = repository.getMovieList(1)
+            popularMovieList.value = repository.getMovieList(currentPage)
+        }
+    }
+
+    fun loadNextPage(){
+        currentPage++
+        viewModelScope.launch {
+            val newMovies = repository.getMovieList(currentPage)
+            popularMovieList.value += newMovies
         }
     }
 
