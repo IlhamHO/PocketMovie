@@ -1,42 +1,66 @@
 package eu.epfc.pocketmovie.utils
 
 import eu.epfc.pocketmovie.data.database.MovieEntity
+import eu.epfc.pocketmovie.data.network.MovieDetailDto
 import eu.epfc.pocketmovie.data.network.MovieDto
 import eu.epfc.pocketmovie.model.Movie
+
 
 fun MovieDto.toMovieEntity() : MovieEntity{
     return MovieEntity(
         id = id ?: -1,
-        adult = adult ?: false,
+        title = title ?: "",
+        overview = overview ?: "",
+        poster_path = poster_path ?: "",
         backdrop_path = backdrop_path ?: "",
+        release_date = release_date ?: "",
+        vote_average = vote_average ?: 0.0,
+        vote_count = vote_count ?: 0,
+        adult = adult ?: false,
         original_language = original_language ?: "",
         original_title = original_title ?: "",
-        overview = overview ?: "",
         popularity = popularity ?: 0.0,
-        poster_path = poster_path ?: "",
-        release_date = release_date ?: "",
-        title = title ?: "",
-        video = video ?: false,
-        vote_average = vote_average ?: 0.0,
-        vote_count = vote_count ?: 0
+        video = video ?: false
     )
 
 }
+
+
+fun MovieDetailDto.toMovieEntity() : MovieEntity {
+    return MovieEntity(
+        id = id,
+        title = title,
+        overview = overview,
+        poster_path = poster_path,
+        backdrop_path = backdrop_path,
+        release_date = release_date,
+        vote_average = vote_average,
+        vote_count = vote_count,
+        adult = adult ?: false,
+        original_language = original_language ?: "",
+        original_title = original_title ?: "",
+        popularity = popularity ?: 0.0,
+        video = video ?: false,
+        genres = genres.map { it.name })
+}
+
 
 fun MovieEntity.toMovie(): Movie {
     return  Movie(
-        adult = adult ?: false,
+        id = id,
+        title = title,
+        overview = overview,
+        poster_path = poster_path ?: "",
         backdrop_path = backdrop_path ?: "",
-        id = id ?: -1,
+        release_date = release_date,
+        vote_average = vote_average,
+        vote_count = vote_count,
+        adult = adult ?: false,
         original_language = original_language ?: "",
         original_title = original_title ?: "",
-        overview = overview ?: "",
         popularity = popularity ?: 0.0,
-        poster_path = poster_path ?: "",
-        release_date = release_date ?: "",
-        title = title ?: "",
         video = video ?: false,
-        vote_average = vote_average ?: 0.0,
-        vote_count = vote_count ?: 0
+        genres = genres
     )
 }
+

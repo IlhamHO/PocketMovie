@@ -58,10 +58,21 @@ object MovieRepository {
             return movieList.value
 
         } catch (e: Exception) {
-            Log.e("MovieViewModel", "Error while fetching movies", e)
+            Log.e("MovieRepository", "Error while fetching movies", e)
             fetchResult.value = MovieResult.ERROR
             return listOf()
         }
+    }
 
+    suspend fun getMovieDetails(movieId : Int) : Movie? {
+        return try{
+            val movieDetailDto = movieApi.getMovieDetail(movieId, Constants.API_KEY)
+            fetchResult.value = MovieResult.SUCCESS
+            movieDetailDto.toMovieEntity().toMovie()
+        }catch (e: Exception){
+            Log.e("MovieRepository", "Error while fetching movie")
+            fetchResult.value = MovieResult.ERROR
+            null
+        }
     }
 }

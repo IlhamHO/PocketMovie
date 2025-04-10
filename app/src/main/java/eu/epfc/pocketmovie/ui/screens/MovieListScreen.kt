@@ -13,12 +13,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import eu.epfc.pocketmovie.model.Movie
 import eu.epfc.pocketmovie.ui.components.MovieItem
 import eu.epfc.pocketmovie.viewModel.MovieViewModel
 
 @Composable
 fun MovieListScreen(
     movieViewModel: MovieViewModel,
+    onMovieClick: (Movie) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val movies = movieViewModel.popularMovieList.value
@@ -28,6 +30,9 @@ fun MovieListScreen(
             items(movies) { movie ->
                 MovieItem(
                     movie = movie,
+                    onClick = { onMovieClick(movie)
+                                movieViewModel.getMovieDetails(movie.id)
+                                },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 8.dp, vertical = 4.dp)
