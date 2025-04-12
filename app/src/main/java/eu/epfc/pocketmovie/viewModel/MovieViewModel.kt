@@ -41,9 +41,18 @@ class MovieViewModel(context: Context) : ViewModel() {
         }
     }
 
-    fun getMovieDetails(movieId: Int){
+    fun getMovieDetails(movieId: Int, onLoaded: () -> Unit){
         viewModelScope.launch {
-            selectedMovie.value = repository.getMovieDetails(movieId)
+            val movie = repository.getMovieDetails(movieId)
+            selectedMovie.value = movie
+            isPocket.value = movie?.isFavorite ?: false
+            onLoaded()
+        }
+    }
+
+    fun toggleMoviePocket(movie: Movie){
+        viewModelScope.launch {
+            repository.toggleMoviePocket(movie)
         }
     }
 

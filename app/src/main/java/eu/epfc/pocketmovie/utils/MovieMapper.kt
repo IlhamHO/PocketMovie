@@ -60,7 +60,26 @@ fun MovieEntity.toMovie(): Movie {
         original_title = original_title ?: "",
         popularity = popularity ?: 0.0,
         video = video ?: false,
-        genres = genres
+        genres = genres,
+        isFavorite = isFavorite
     )
 }
 
+fun Movie.toMovieEntity() : MovieEntity{
+    return MovieEntity(
+        id = this.id,
+        title = this.title,
+        overview = this.overview,
+        poster_path = this.poster_path,
+        backdrop_path = this.backdrop_path,
+        release_date = this.release_date,
+        vote_average = this.vote_average,
+        vote_count = this.vote_count,
+        adult = this.adult ?: false,
+        original_language = this.original_language ?: "",
+        original_title = this.original_title ?: "",
+        popularity = this.popularity ?: 0.0,
+        video = this.video ?: false,
+        genres = this.genres,
+        isFavorite = this.isFavorite)
+}

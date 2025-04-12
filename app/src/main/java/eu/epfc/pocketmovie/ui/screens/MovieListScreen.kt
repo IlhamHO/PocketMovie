@@ -30,8 +30,8 @@ fun MovieListScreen(
             items(movies) { movie ->
                 MovieItem(
                     movie = movie,
-                    onClick = { onMovieClick(movie)
-                                movieViewModel.getMovieDetails(movie.id)
+                    onClick = { movieViewModel.getMovieDetails(movie.id){
+                                    onMovieClick(movie) }
                                 },
                     modifier = Modifier
                         .fillMaxWidth()

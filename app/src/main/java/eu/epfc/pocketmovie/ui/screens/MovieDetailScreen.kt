@@ -20,6 +20,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusModifier
@@ -30,11 +32,16 @@ import androidx.compose.ui.unit.dp
 import eu.epfc.pocketmovie.model.Movie
 import eu.epfc.pocketmovie.ui.components.PicassoImage
 import eu.epfc.pocketmovie.viewModel.MovieViewModel
+import eu.epfc.pocketmovie.viewModel.PocketViewModel
 
 @Composable
 fun MovieDetailScreen(movieViewModel: MovieViewModel, modifier: Modifier){
     val movie : Movie? = movieViewModel.selectedMovie.value
-    val isPocket = movieViewModel.isPocket
+    val isPocket = remember {  movieViewModel.isPocket }
+
+    LaunchedEffect(movie) {
+        isPocket.value = movie?.isFavorite ?: false
+    }
 
     Surface( modifier = Modifier.fillMaxSize()) {
         Column(
@@ -84,7 +91,12 @@ fun MovieDetailScreen(movieViewModel: MovieViewModel, modifier: Modifier){
                 {
                     Checkbox(
                         checked = isPocket.value,
-                        onCheckedChange = { isPocket.value = it}
+                        onCheckedChange = { checked ->
+                            isPocket.value = checked
+                            movie?.copy(isFavorite = checked)?.let {
+                                movieViewModel.toggleMoviePocket(it)
+                            }
+                        }
                     )
                 }
                 Text(text = "Pocket", color = Color.White, modifier = Modifier.padding(8.dp), fontWeight = FontWeight.Bold)
@@ -93,6 +105,4 @@ fun MovieDetailScreen(movieViewModel: MovieViewModel, modifier: Modifier){
         }
 
     }
-
-
 }

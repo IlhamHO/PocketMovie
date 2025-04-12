@@ -33,7 +33,7 @@ object MovieRepository {
 
     suspend fun getMovieList(page: Int): List<Movie> {
         fetchResult.value = MovieResult.LOADING
-        if(page == 1){
+        if (page == 1) {
             val movieListFromDB = movieDatabase?.let { theDatabase ->
                 theDatabase.movieDao().getMovieList()
             }
@@ -43,11 +43,11 @@ object MovieRepository {
             }
         }
 
-
-        try {
+        return try{
             val movieListFromApi = movieApi.getPopularMovies(page, Constants.API_KEY)
 
-            val movieEntityList = movieListFromApi.results.map { movieDto -> movieDto.toMovieEntity() }
+            val movieEntityList =
+                movieListFromApi.results.map { movieDto -> movieDto.toMovieEntity() }
 
             // Sauvegarde de la liste movies dans local database
             movieDatabase?.movieDao()?.upsertMovieList(movieEntityList)
@@ -55,24 +55,69 @@ object MovieRepository {
             movieList.value = movieEntityList.map { movieEntity -> movieEntity.toMovie() }
 
             fetchResult.value = MovieResult.SUCCESS
-            return movieList.value
+            movieList.value
 
         } catch (e: Exception) {
             Log.e("MovieRepository", "Error while fetching movies", e)
             fetchResult.value = MovieResult.ERROR
-            return listOf()
+            listOf()
         }
     }
 
-    suspend fun getMovieDetails(movieId : Int) : Movie? {
-        return try{
-            val movieDetailDto = movieApi.getMovieDetail(movieId, Constants.API_KEY)
+    suspend fun getMovieDetails(movieId: Int): Movie? {
+        fetchResult.value = MovieResult.LOADING
+
+        val movieFromDB = movieDatabase?.movieDao()?.getMovieById(movieId)
+        if (movieFromDB != null && movieFromDB.genres.isNotEmpty()) {
             fetchResult.value = MovieResult.SUCCESS
-            movieDetailDto.toMovieEntity().toMovie()
-        }catch (e: Exception){
-            Log.e("MovieRepository", "Error while fetching movie")
+            return movieFromDB.toMovie()
+        }
+
+        return try {
+            val movieDetailDto = movieApi.getMovieDetail(movieId, Constants.API_KEY)
+            val movieEntity = movieDetailDto.toMovieEntity()
+
+            // Sauvegarde du film dans la base de données locale
+            movieDatabase?.movieDao()?.upsertMovie(movieEntity)
+
+            fetchResult.value = MovieResult.SUCCESS
+            movieEntity.toMovie()
+        } catch (e: Exception) {
+            Log.e("MovieRepository", "Error while fetching movie", e)
             fetchResult.value = MovieResult.ERROR
             null
+        }
+    }
+
+    suspend fun getPocketList(): List<Movie>{
+        fetchResult.value = MovieResult.LOADING
+
+        return try {
+            val pocketFromDB = movieDatabase?.movieDao()?.getPocketList()
+            fetchResult.value = MovieResult.SUCCESS
+            if (pocketFromDB != null) {
+                return pocketFromDB.map { pocketMovie -> pocketMovie.toMovie() }
+            }else{
+                listOf()
+            }
+        } catch (e: Exception) {
+            Log.e("MovieRepository", "Error while fetching movie", e)
+            fetchResult.value = MovieResult.ERROR
+            listOf()
+        }
+    }
+
+    suspend fun toggleMoviePocket(movie: Movie) {
+        try{
+            val currentFavoriteState = movieDatabase?.movieDao()?.isInPocketList(movie.id)
+            currentFavoriteState?.let {
+                movieDatabase?.movieDao()?.updateMovieFavoriteStatus(movie.id, !currentFavoriteState)
+                movieDatabase?.movieDao()?.upsertMovie(movie = movie.toMovieEntity())
+            }
+            fetchResult.value = MovieResult.SUCCESS
+        }catch (e: Exception){
+            Log.e("MovieRepository", "Error while toggling movie", e)
+            fetchResult.value = MovieResult.ERROR
         }
     }
 }
