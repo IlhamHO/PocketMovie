@@ -1,5 +1,7 @@
 package eu.epfc.pocketmovie.data.database
 import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Upsert
 
@@ -17,4 +19,14 @@ interface MovieDao {
 
     @Upsert
     suspend fun upsertMovieList(movies: List<MovieEntity>)
+
+    @Query("SELECT isFavorite FROM movies WHERE id = :id")
+    suspend fun isInPocketList(id: Int) : Boolean
+
+    @Query("SELECT * FROM movies WHERE isFavorite = 1")
+    suspend fun getPocketList() : List<MovieEntity>
+
+    @Query("UPDATE movies SET isFavorite = :isFavorite WHERE id = :movieId")
+    suspend fun updateMovieFavoriteStatus(movieId: Int, isFavorite: Boolean)
+
 }

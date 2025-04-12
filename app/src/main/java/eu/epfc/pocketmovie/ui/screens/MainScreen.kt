@@ -1,5 +1,6 @@
 package eu.epfc.pocketmovie.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -33,12 +34,14 @@ import eu.epfc.pocketmovie.R
 import eu.epfc.pocketmovie.viewModel.MovieViewModel
 import eu.epfc.pocketmovie.utils.NavigationScreen
 import eu.epfc.pocketmovie.viewModel.MovieViewModelFactory
+import eu.epfc.pocketmovie.viewModel.PocketViewModel
 
 @Composable
 fun MainScreen(){
     val context = LocalContext.current.applicationContext
     val viewModelFactory = MovieViewModelFactory(context)
     val movieViewModel: MovieViewModel = viewModel(factory = viewModelFactory)
+    val pocketViewModel: PocketViewModel = viewModel()
     val navController = rememberNavController()
 
     Scaffold(
@@ -50,14 +53,27 @@ fun MainScreen(){
             startDestination = NavigationScreen.RecentMovies.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(route = "recent_movies") {
-                MovieListScreen(movieViewModel = movieViewModel, modifier = Modifier.padding(5.dp))
+            composable(route = NavigationScreen.RecentMovies.route) {
+                MovieListScreen(movieViewModel = movieViewModel,
+                                onMovieClick = { movie ->
+                                    Log.d("Navigation", "Navigating to details with movieId: ${movie.id}")
+
+                                     navController.navigate(NavigationScreen.MovieDetails.createRoute(movie.id))
+                                },
+
+                                modifier = Modifier.padding(5.dp))
             }
-            composable(route = "pocket_movies") {
-                PocketListScreen(movieViewModel = movieViewModel, modifier = Modifier.padding(5.dp))
+            composable(route = NavigationScreen.PocketMovies.route) {
+                PocketListScreen(movieViewModel = movieViewModel,
+                                onMovieClick = { movie ->
+                                    Log.d("Navigation", "Navigating to details with movieId: ${movie.id}")
+
+                                    navController.navigate(NavigationScreen.MovieDetails.createRoute(movie.id))
+                                },
+                                modifier = Modifier.padding(5.dp))
             }
-            composable(route = "movie_details/{movieId}"){
-                MovieDetailScreen(movieViewModel = movieViewModel, modifier = Modifier.padding(5.dp))
+            composable(route = NavigationScreen.MovieDetails.route){
+                MovieDetailScreen(movieViewModel = movieViewModel,modifier = Modifier.padding(5.dp))
             }
             composable(route = NavigationScreen.About.route) {
                 AboutScreen()

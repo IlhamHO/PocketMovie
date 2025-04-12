@@ -1,5 +1,6 @@
 package eu.epfc.pocketmovie.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,9 +19,10 @@ import androidx.compose.ui.unit.dp
 import eu.epfc.pocketmovie.model.Movie
 
 @Composable
-fun MovieItem(movie: Movie, modifier: Modifier){
+fun MovieItem(movie: Movie, onClick: () -> Unit, modifier: Modifier){
     Card(modifier = modifier
         .fillMaxWidth()
+        .clickable { onClick() }
         .padding(8.dp)
 
     ) {
@@ -49,7 +51,7 @@ fun MovieItem(movie: Movie, modifier: Modifier){
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "Rating : ${movie.vote_average}",
+                    text = "Rating : "+ String.format("%.1f", movie.vote_average),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

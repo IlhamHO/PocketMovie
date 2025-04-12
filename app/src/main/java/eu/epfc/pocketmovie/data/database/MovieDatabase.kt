@@ -4,9 +4,11 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-
+import androidx.room.TypeConverters
+import eu.epfc.pocketmovie.utils.Converters
 
 @Database(entities = [MovieEntity::class], version = 1, exportSchema = false)
+@TypeConverters(Converters::class)
 abstract class MovieDatabase : RoomDatabase(){
 
     abstract fun movieDao() : MovieDao
