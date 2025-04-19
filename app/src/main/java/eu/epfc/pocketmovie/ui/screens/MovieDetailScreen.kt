@@ -71,7 +71,7 @@ fun MovieDetailScreen(movieViewModel: MovieViewModel, modifier: Modifier){
                 horizontalArrangement = Arrangement.SpaceBetween)
             {
                 movie?.let { Text(text = it.release_date, color = Color.White, modifier = modifier) }
-                movie?.let { Text(text = movie.genres.joinToString ("-"), maxLines = 1, color = Color.White, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 8.dp), fontSize = 14.sp)}
+                movie?.let { Text(text = movie.genres.joinToString ("-"), maxLines = 1, color = Color.White, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 8.dp), fontSize = 12.sp)}
                 movie?.let {Text(text = String.format("%.1f", movie.vote_average), color = Color.White, modifier = modifier)}
             }
 

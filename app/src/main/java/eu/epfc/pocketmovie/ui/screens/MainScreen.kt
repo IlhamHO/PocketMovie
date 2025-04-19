@@ -3,10 +3,12 @@ package eu.epfc.pocketmovie.ui.screens
 import android.content.Context
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -120,8 +122,8 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
 
     if(isSearching.value) {
         Row(verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.fillMaxWidth().padding(8.dp))
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth().height(100.dp).background(Color.Black))
         {
             IconButton( onClick = { isSearching.value = false
                 navController.popBackStack()
@@ -133,10 +135,8 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
                 )
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
-
             SearchBar(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
                 query = text,
                 onQueryChange = {
                     text = it
