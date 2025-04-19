@@ -62,7 +62,7 @@ fun MainScreen(){
     val isSearching: MutableState<Boolean> = remember { mutableStateOf(false) }
 
     Scaffold(
-        topBar = {PocketMovieAppBar(navController, isSearching, movieViewModel, context)},
+        topBar = {PocketMovieAppBar(navController, isSearching,isPocketView, movieViewModel, context)},
         bottomBar = { PocketMovieBottomBar(navController,isPocketView)}
     ) { innerPadding ->
         NavHost(
@@ -108,7 +108,7 @@ fun MainScreen(){
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Boolean>, movieViewModel: MovieViewModel, context: Context){
+fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Boolean>, isPocketView: MutableState<Boolean>, movieViewModel: MovieViewModel, context: Context){
     var text by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf(false) }
 
@@ -134,12 +134,12 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
                 query = text,
                 onQueryChange = {
                     text = it
-                    movieViewModel.updateSearchQuery(it)
+                    movieViewModel.updateSearchQuery(it, isPocketView.value)
                 },
                 onSearch = {
                     if (text.isNotBlank()) {
                         movieViewModel.searchQuery.value = text
-                        movieViewModel.updateSearchQuery(text)
+                        movieViewModel.updateSearchQuery(text, isPocketView.value)
                         expanded = false
                     } else {
                         Toast.makeText(context, "Enter the text", Toast.LENGTH_LONG).show()
@@ -166,7 +166,8 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
             ),
             modifier = Modifier.fillMaxWidth(),
             actions = {
-                IconButton(onClick = { isSearching.value = true }) {
+                IconButton(onClick = {  isSearching.value = true
+                                        movieViewModel.updateSearchQuery("", isPocketView.value)}) {
                     Icon(
                         imageVector = Icons.Filled.Search,
                         contentDescription = "search movies"

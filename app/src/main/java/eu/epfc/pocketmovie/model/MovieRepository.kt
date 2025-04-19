@@ -27,7 +27,6 @@ object MovieRepository {
     fun initDatabase(context: Context) {
         if (movieDatabase == null) {
             movieDatabase = MovieDatabase.getInstance(context)
-
         }
     }
 
@@ -129,6 +128,21 @@ object MovieRepository {
             filtered?.map { it.toMovie() } ?: listOf()
         } catch (e: Exception) {
             Log.e("MovieRepository", "Error while filtering movie", e)
+            fetchResult.value = MovieResult.ERROR
+            listOf()
+        }
+    }
+
+    suspend fun getFilteredPocketList(searchKey: String): List<Movie> {
+        fetchResult.value = MovieResult.LOADING
+        val pattern = "%${searchKey}%"
+        return try {
+            val filtered = movieDatabase?.movieDao()?.findPocketByTitle(pattern)
+            Log.d("MovieDao", "Searching result: $filtered")
+            fetchResult.value = MovieResult.SUCCESS
+            filtered?.map { it.toMovie() } ?: listOf()
+        } catch (e: Exception) {
+            Log.e("MovieRepository", "Error while filtering pocket movie", e)
             fetchResult.value = MovieResult.ERROR
             listOf()
         }

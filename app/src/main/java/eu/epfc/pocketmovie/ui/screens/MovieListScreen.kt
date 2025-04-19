@@ -25,12 +25,10 @@ fun MovieListScreen(
     isSearching: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val movies = if(isPocketView) {
-        movieViewModel.pocketMovieList.value
-    }else if(isSearching) {
-        movieViewModel.filteredMovieList.value
-    } else {
-        movieViewModel.popularMovieList.value
+    val movies =  when {
+        isSearching -> movieViewModel.filteredMovieList.value
+        isPocketView -> movieViewModel.pocketMovieList.value
+        else -> movieViewModel.popularMovieList.value
     }
 
     Box(modifier = modifier) {

@@ -32,4 +32,6 @@ interface MovieDao {
     @Query("SELECT * FROM movies WHERE title LIKE :search COLLATE NOCASE")
     suspend fun findMovieByTitle(search: String): List<MovieEntity>
 
+    @Query("SELECT * FROM movies WHERE title LIKE :search COLLATE NOCASE AND isFavorite = 1")
+    suspend fun findPocketByTitle(search: String): List<MovieEntity>
 }
