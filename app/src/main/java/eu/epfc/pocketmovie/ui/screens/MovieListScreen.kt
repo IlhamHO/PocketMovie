@@ -22,9 +22,16 @@ fun MovieListScreen(
     movieViewModel: MovieViewModel,
     onMovieClick: (Movie) -> Unit,
     isPocketView: Boolean,
+    isSearching: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val movies = if(isPocketView) movieViewModel.pocketMovieList.value else movieViewModel.popularMovieList.value
+    val movies = if(isPocketView) {
+        movieViewModel.pocketMovieList.value
+    }else if(isSearching) {
+        movieViewModel.filteredMovieList.value
+    } else {
+        movieViewModel.popularMovieList.value
+    }
 
     Box(modifier = modifier) {
         LazyColumn {
@@ -41,7 +48,7 @@ fun MovieListScreen(
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
-            if (!isPocketView) {
+            if (!(isPocketView || isSearching)) {
                 item() {
                     Card(modifier = modifier.fillMaxWidth().padding(8.dp))
                     {
