@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -20,6 +19,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -62,8 +62,8 @@ fun MainScreen(){
     val isSearching: MutableState<Boolean> = remember { mutableStateOf(false) }
 
     Scaffold(
-        topBar = {PocketMovieAppBar(navController, isSearching,isPocketView, movieViewModel, context)},
-        bottomBar = { PocketMovieBottomBar(navController,isPocketView)}
+        topBar = {PocketMovieAppBar(navController, isSearching, isPocketView, movieViewModel, context)},
+        bottomBar = { PocketMovieBottomBar(navController, isPocketView)}
     ) { innerPadding ->
         NavHost(
             navController = navController,
@@ -112,13 +112,19 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
     var text by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf(false) }
 
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    val isInDetailOrAbout = currentRoute == NavigationScreen.MovieDetails.route ||
+                            currentRoute == NavigationScreen.About.route
+
     if(isSearching.value) {
         Row(verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth().padding(8.dp))
         {
             IconButton( onClick = { isSearching.value = false
-                navController.popBackStack("Start", inclusive = false)
+                navController.popBackStack()
             },
                 modifier = Modifier.align(Alignment.CenterVertically)) {
                 Icon(
@@ -166,12 +172,18 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
             ),
             modifier = Modifier.fillMaxWidth(),
             actions = {
-                IconButton(onClick = {  isSearching.value = true
-                                        movieViewModel.updateSearchQuery("", isPocketView.value)}) {
-                    Icon(
-                        imageVector = Icons.Filled.Search,
-                        contentDescription = "search movies"
-                    )
+                if(!isSearching.value) {
+                    IconButton(onClick = {
+                                    isSearching.value = true
+                                    movieViewModel.updateSearchQuery("", isPocketView.value)
+                                },
+                                enabled = !isInDetailOrAbout )
+                    {
+                        Icon(
+                            imageVector = Icons.Filled.Search,
+                            contentDescription = "search movies"
+                        )
+                    }
                 }
                 IconButton(onClick = { navController.navigate(NavigationScreen.About.route) }) {
                     Icon(

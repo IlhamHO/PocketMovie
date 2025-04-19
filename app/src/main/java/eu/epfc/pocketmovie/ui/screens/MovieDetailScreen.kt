@@ -29,7 +29,9 @@ import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.epfc.pocketmovie.model.Movie
 import eu.epfc.pocketmovie.ui.components.PicassoImage
 import eu.epfc.pocketmovie.viewModel.MovieViewModel
@@ -45,8 +47,7 @@ fun MovieDetailScreen(movieViewModel: MovieViewModel, modifier: Modifier){
     }
 
     Surface( modifier = Modifier.fillMaxSize()) {
-        Column(
-               modifier = Modifier.background(Color.DarkGray).padding(5.dp))
+        Column()
         {
 
             Column {
@@ -58,7 +59,8 @@ fun MovieDetailScreen(movieViewModel: MovieViewModel, modifier: Modifier){
             movie?.let {
                 Text( text = it.title.uppercase(),
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White
+                    color = Color.White,
+                    modifier = Modifier.padding(start = 10.dp)
                 )
             }
 
@@ -69,7 +71,7 @@ fun MovieDetailScreen(movieViewModel: MovieViewModel, modifier: Modifier){
                 horizontalArrangement = Arrangement.SpaceBetween)
             {
                 movie?.let { Text(text = it.release_date, color = Color.White, modifier = modifier) }
-                movie?.let { Text(text = movie.genres.joinToString ("-"), maxLines = 1, color = Color.White, modifier = modifier)}
+                movie?.let { Text(text = movie.genres.joinToString ("-"), maxLines = 1, color = Color.White, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 8.dp), fontSize = 14.sp)}
                 movie?.let {Text(text = String.format("%.1f", movie.vote_average), color = Color.White, modifier = modifier)}
             }
 
@@ -79,7 +81,8 @@ fun MovieDetailScreen(movieViewModel: MovieViewModel, modifier: Modifier){
                 Text(text = it.overview,
                      color = Color.White,
                      style = MaterialTheme.typography.bodyLarge,
-                     textAlign = TextAlign.Justify)
+                     textAlign = TextAlign.Justify,
+                     modifier = Modifier.padding(start = 10.dp))
             }
 
             Row(modifier = Modifier.fillMaxWidth().fillMaxHeight(),
