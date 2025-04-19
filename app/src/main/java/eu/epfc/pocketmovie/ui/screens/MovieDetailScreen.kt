@@ -1,5 +1,6 @@
 package eu.epfc.pocketmovie.ui.screens
 
+import android.annotation.SuppressLint
 import android.graphics.Paint.Align
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,8 +33,8 @@ import androidx.compose.ui.unit.dp
 import eu.epfc.pocketmovie.model.Movie
 import eu.epfc.pocketmovie.ui.components.PicassoImage
 import eu.epfc.pocketmovie.viewModel.MovieViewModel
-import eu.epfc.pocketmovie.viewModel.PocketViewModel
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun MovieDetailScreen(movieViewModel: MovieViewModel, modifier: Modifier){
     val movie : Movie? = movieViewModel.selectedMovie.value

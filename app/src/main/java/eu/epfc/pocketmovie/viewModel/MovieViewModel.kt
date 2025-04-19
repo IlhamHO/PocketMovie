@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 
 class MovieViewModel(context: Context) : ViewModel() {
     var popularMovieList : MutableState<List<Movie>> = mutableStateOf(listOf())
+    var pocketMovieList : MutableState<List<Movie>> = mutableStateOf(listOf())
     var selectedMovie : MutableState<Movie?> = mutableStateOf(null)
     private val repository : MovieRepository = MovieRepository
     private var currentPage = 1
@@ -21,9 +22,9 @@ class MovieViewModel(context: Context) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            // Initialisation de la base de données
             repository.initDatabase(context)
             getMovieList()
+            getPocketList()
         }
     }
 
@@ -53,6 +54,13 @@ class MovieViewModel(context: Context) : ViewModel() {
     fun toggleMoviePocket(movie: Movie){
         viewModelScope.launch {
             repository.toggleMoviePocket(movie)
+            getPocketList()
+        }
+    }
+
+    fun getPocketList(){
+        viewModelScope.launch {
+            pocketMovieList.value = repository.getPocketList()
         }
     }
 

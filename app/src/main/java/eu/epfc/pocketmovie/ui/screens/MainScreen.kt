@@ -18,7 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -34,19 +38,18 @@ import eu.epfc.pocketmovie.R
 import eu.epfc.pocketmovie.viewModel.MovieViewModel
 import eu.epfc.pocketmovie.utils.NavigationScreen
 import eu.epfc.pocketmovie.viewModel.MovieViewModelFactory
-import eu.epfc.pocketmovie.viewModel.PocketViewModel
 
 @Composable
 fun MainScreen(){
     val context = LocalContext.current.applicationContext
     val viewModelFactory = MovieViewModelFactory(context)
     val movieViewModel: MovieViewModel = viewModel(factory = viewModelFactory)
-    val pocketViewModel: PocketViewModel = viewModel()
     val navController = rememberNavController()
+    val isPocketView: MutableState<Boolean> = remember { mutableStateOf(false)}
 
     Scaffold(
         topBar = {PocketMovieAppBar(navController)},
-        bottomBar = { PocketMovieBottomBar(navController)}
+        bottomBar = { PocketMovieBottomBar(navController,isPocketView)}
     ) { innerPadding ->
         NavHost(
             navController = navController,
@@ -60,16 +63,20 @@ fun MainScreen(){
 
                                      navController.navigate(NavigationScreen.MovieDetails.createRoute(movie.id))
                                 },
-
+                                isPocketView.value,
                                 modifier = Modifier.padding(5.dp))
             }
             composable(route = NavigationScreen.PocketMovies.route) {
-                PocketListScreen(movieViewModel = movieViewModel,
+                LaunchedEffect(Unit) {
+                    movieViewModel.getPocketList()
+                }
+                MovieListScreen(movieViewModel = movieViewModel,
                                 onMovieClick = { movie ->
                                     Log.d("Navigation", "Navigating to details with movieId: ${movie.id}")
 
                                     navController.navigate(NavigationScreen.MovieDetails.createRoute(movie.id))
                                 },
+                                isPocketView.value,
                                 modifier = Modifier.padding(5.dp))
             }
             composable(route = NavigationScreen.MovieDetails.route){
@@ -112,20 +119,22 @@ fun PocketMovieAppBar(navController: NavController){
 }
 
 @Composable
-fun PocketMovieBottomBar(navController: NavController){
+fun PocketMovieBottomBar(navController: NavController, isPocketView : MutableState<Boolean>){
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
     NavigationBar(containerColor = Color.Black, contentColor = Color.White) {
         NavigationBarItem(  selected = currentRoute == NavigationScreen.RecentMovies.route,
-                            onClick = { navController.navigate(NavigationScreen.RecentMovies.route)},
+                            onClick = { isPocketView.value = false
+                                        navController.navigate(NavigationScreen.RecentMovies.route)},
                             icon = {Icon( imageVector = Icons.Filled.PlayArrow,
                                           contentDescription = "Recent Movies")},
                             label = { Text("Recent Movies", color = Color.White) }
         )
 
         NavigationBarItem(  selected = currentRoute == NavigationScreen.PocketMovies.route,
-                            onClick = {navController.navigate(NavigationScreen.PocketMovies.route)},
+                            onClick = { isPocketView.value = true
+                                        navController.navigate(NavigationScreen.PocketMovies.route)},
                             icon = { Icon( imageVector = Icons.Filled.Star,
                                            contentDescription = "Pocket Movies")},
                             label = { Text("Pocket", color = Color.White) }
