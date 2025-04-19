@@ -21,31 +21,41 @@ import eu.epfc.pocketmovie.viewModel.MovieViewModel
 fun MovieListScreen(
     movieViewModel: MovieViewModel,
     onMovieClick: (Movie) -> Unit,
+    isPocketView: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val movies = movieViewModel.popularMovieList.value
+    val movies = if(isPocketView) movieViewModel.pocketMovieList.value else movieViewModel.popularMovieList.value
 
     Box(modifier = modifier) {
         LazyColumn {
             items(movies) { movie ->
                 MovieItem(
                     movie = movie,
-                    onClick = { movieViewModel.getMovieDetails(movie.id){
-                                    onMovieClick(movie) }
-                                },
+                    onClick = {
+                        movieViewModel.getMovieDetails(movie.id) {
+                            onMovieClick(movie)
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
-            item(){
-                Card(modifier = modifier.fillMaxWidth().padding(8.dp))
-                {
-                    TextButton(onClick = { movieViewModel.loadNextPage() }, modifier = Modifier.fillMaxWidth()) {
-                        Text(text = "NEXT PAGE...",
-                             style = MaterialTheme.typography.titleMedium,
-                             modifier = Modifier.padding(vertical = 8.dp),
-                             textAlign = TextAlign.Center)
+            if (!isPocketView) {
+                item() {
+                    Card(modifier = modifier.fillMaxWidth().padding(8.dp))
+                    {
+                        TextButton(
+                            onClick = { movieViewModel.loadNextPage() },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "NEXT PAGE...",
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
             }
