@@ -1,12 +1,21 @@
 package eu.epfc.pocketmovie.ui.screens
 
+import android.content.Context
 import android.util.Log
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -14,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -23,6 +33,9 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -46,9 +59,10 @@ fun MainScreen(){
     val movieViewModel: MovieViewModel = viewModel(factory = viewModelFactory)
     val navController = rememberNavController()
     val isPocketView: MutableState<Boolean> = remember { mutableStateOf(false)}
+    val isSearching: MutableState<Boolean> = remember { mutableStateOf(false) }
 
     Scaffold(
-        topBar = {PocketMovieAppBar(navController)},
+        topBar = {PocketMovieAppBar(navController, isSearching, movieViewModel, context)},
         bottomBar = { PocketMovieBottomBar(navController,isPocketView)}
     ) { innerPadding ->
         NavHost(
@@ -63,7 +77,8 @@ fun MainScreen(){
 
                                      navController.navigate(NavigationScreen.MovieDetails.createRoute(movie.id))
                                 },
-                                isPocketView.value,
+                                isPocketView = isPocketView.value,
+                                isSearching = isSearching.value,
                                 modifier = Modifier.padding(5.dp))
             }
             composable(route = NavigationScreen.PocketMovies.route) {
@@ -76,7 +91,8 @@ fun MainScreen(){
 
                                     navController.navigate(NavigationScreen.MovieDetails.createRoute(movie.id))
                                 },
-                                isPocketView.value,
+                                isPocketView =  isPocketView.value,
+                                isSearching = isSearching.value,
                                 modifier = Modifier.padding(5.dp))
             }
             composable(route = NavigationScreen.MovieDetails.route){
@@ -92,30 +108,79 @@ fun MainScreen(){
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PocketMovieAppBar(navController: NavController){
-    TopAppBar(
-        title = { Text(text = stringResource(id = R.string.app_name))},
-        colors = TopAppBarDefaults.mediumTopAppBarColors(
-            containerColor = Color.Black,
-            titleContentColor = Color.White,
-            actionIconContentColor = Color.White
-        ),
-        modifier = Modifier.fillMaxWidth(),
-        actions =  {
-            IconButton(onClick = { }) {
+fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Boolean>, movieViewModel: MovieViewModel, context: Context){
+    var text by rememberSaveable { mutableStateOf("") }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+
+    if(isSearching.value) {
+        Row(verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxWidth().padding(8.dp))
+        {
+            IconButton( onClick = { isSearching.value = false
+                navController.popBackStack("Start", inclusive = false)
+            },
+                modifier = Modifier.align(Alignment.CenterVertically)) {
                 Icon(
-                    imageVector = Icons.Filled.Search,
-                    contentDescription = "search movies"
+                    imageVector = Icons.Outlined.ArrowBack,
+                    contentDescription = "navigate to MainScreen"
                 )
             }
-            IconButton(onClick = { navController.navigate(NavigationScreen.About.route) }) {
-                Icon(
-                    imageVector = Icons.Outlined.Info,
-                    contentDescription = "navigate to AboutScreen"
-                )
-            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            SearchBar(
+                modifier = Modifier.weight(1f),
+                query = text,
+                onQueryChange = {
+                    text = it
+                    movieViewModel.updateSearchQuery(it)
+                },
+                onSearch = {
+                    if (text.isNotBlank()) {
+                        movieViewModel.searchQuery.value = text
+                        movieViewModel.updateSearchQuery(text)
+                        expanded = false
+                    } else {
+                        Toast.makeText(context, "Enter the text", Toast.LENGTH_LONG).show()
+                    }
+                },
+                placeholder = { Text("Enter the text" ) },
+                leadingIcon =  {Icon(Icons.Default.Search, contentDescription = null)},
+                trailingIcon = {
+                    Icon(Icons.Default.MoreVert, contentDescription = null)
+                },
+                active = expanded,
+                onActiveChange = {}
+            ){}
         }
-    )
+
+    } else {
+
+        TopAppBar(
+            title = { Text(text = stringResource(id = R.string.app_name)) },
+            colors = TopAppBarDefaults.mediumTopAppBarColors(
+                containerColor = Color.Black,
+                titleContentColor = Color.White,
+                actionIconContentColor = Color.White
+            ),
+            modifier = Modifier.fillMaxWidth(),
+            actions = {
+                IconButton(onClick = { isSearching.value = true }) {
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = "search movies"
+                    )
+                }
+                IconButton(onClick = { navController.navigate(NavigationScreen.About.route) }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = "navigate to AboutScreen"
+                    )
+                }
+            }
+        )
+    }
 }
 
 @Composable

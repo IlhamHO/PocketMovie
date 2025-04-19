@@ -29,4 +29,7 @@ interface MovieDao {
     @Query("UPDATE movies SET isFavorite = :isFavorite WHERE id = :movieId")
     suspend fun updateMovieFavoriteStatus(movieId: Int, isFavorite: Boolean)
 
+    @Query("SELECT * FROM movies WHERE title LIKE :search COLLATE NOCASE")
+    suspend fun findMovieByTitle(search: String): List<MovieEntity>
+
 }

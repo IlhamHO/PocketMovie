@@ -66,7 +66,6 @@ object MovieRepository {
 
     suspend fun getMovieDetails(movieId: Int): Movie? {
         fetchResult.value = MovieResult.LOADING
-
         val movieFromDB = movieDatabase?.movieDao()?.getMovieById(movieId)
         if (movieFromDB != null && movieFromDB.genres.isNotEmpty()) {
             fetchResult.value = MovieResult.SUCCESS
@@ -91,7 +90,6 @@ object MovieRepository {
 
     suspend fun getPocketList(): List<Movie>{
         fetchResult.value = MovieResult.LOADING
-
         return try {
             val pocketFromDB = movieDatabase?.movieDao()?.getPocketList()
             fetchResult.value = MovieResult.SUCCESS
@@ -108,6 +106,7 @@ object MovieRepository {
     }
 
     suspend fun toggleMoviePocket(movie: Movie) {
+        fetchResult.value = MovieResult.LOADING
         try{
             val currentFavoriteState = movieDatabase?.movieDao()?.isInPocketList(movie.id)
             currentFavoriteState?.let {
@@ -118,6 +117,30 @@ object MovieRepository {
         }catch (e: Exception){
             Log.e("MovieRepository", "Error while toggling movie", e)
             fetchResult.value = MovieResult.ERROR
+        }
+    }
+
+    suspend fun getFilteredMovieList(searchKey: String): List<Movie> {
+        fetchResult.value = MovieResult.LOADING
+        val pattern = "%${searchKey}%"
+        return try {
+            val filtered = movieDatabase?.movieDao()?.findMovieByTitle(pattern)
+            fetchResult.value = MovieResult.SUCCESS
+            filtered?.map { it.toMovie() } ?: listOf()
+        } catch (e: Exception) {
+            Log.e("MovieRepository", "Error while filtering movie", e)
+            fetchResult.value = MovieResult.ERROR
+            listOf()
+        }
+    }
+
+    suspend fun getMoviesFromDB(): List<Movie> {
+        return try {
+            val moviesFromDB = movieDatabase?.movieDao()?.getMovieList() ?: emptyList()
+            moviesFromDB.map { it.toMovie() }
+        } catch (e: Exception) {
+            Log.e("MovieRepository", "Error fetching all movies", e)
+            emptyList()
         }
     }
 }

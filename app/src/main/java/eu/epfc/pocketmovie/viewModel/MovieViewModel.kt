@@ -11,13 +11,16 @@ import eu.epfc.pocketmovie.model.MovieRepository
 import kotlinx.coroutines.launch
 
 class MovieViewModel(context: Context) : ViewModel() {
-    var popularMovieList : MutableState<List<Movie>> = mutableStateOf(listOf())
-    var pocketMovieList : MutableState<List<Movie>> = mutableStateOf(listOf())
+    var popularMovieList: MutableState<List<Movie>> = mutableStateOf(listOf())
+    var pocketMovieList: MutableState<List<Movie>> = mutableStateOf(listOf())
+    var filteredMovieList: MutableState<List<Movie>> = mutableStateOf(listOf())
+    var moviesDB: MutableState<List<Movie>> = mutableStateOf(listOf())
     var selectedMovie : MutableState<Movie?> = mutableStateOf(null)
     private val repository : MovieRepository = MovieRepository
     private var currentPage = 1
     private var _isPocket: MutableState<Boolean> = mutableStateOf(false)
     var isPocket: MutableState<Boolean> = _isPocket
+    val searchQuery: MutableState<String> = mutableStateOf("")
 
 
     init {
@@ -25,6 +28,7 @@ class MovieViewModel(context: Context) : ViewModel() {
             repository.initDatabase(context)
             getMovieList()
             getPocketList()
+            getMoviesFromDB()
         }
     }
 
@@ -61,6 +65,30 @@ class MovieViewModel(context: Context) : ViewModel() {
     fun getPocketList(){
         viewModelScope.launch {
             pocketMovieList.value = repository.getPocketList()
+        }
+    }
+
+    fun updateSearchQuery(query: String) {
+        searchQuery.value = query
+        filterMovies(searchQuery.value)
+    }
+
+    private fun filterMovies(searchKey: String) {
+        viewModelScope.launch {
+            if (searchKey.isBlank()) {
+                filteredMovieList.value = moviesDB.value
+            } else {
+                val lowered = searchKey.lowercase()
+                val filteredList = repository.getFilteredMovieList(lowered)
+                filteredMovieList.value = filteredList
+            }
+        }
+    }
+
+    private fun getMoviesFromDB() {
+        viewModelScope.launch {
+            moviesDB.value = repository.getMoviesFromDB()
+            filteredMovieList.value = moviesDB.value
         }
     }
 
