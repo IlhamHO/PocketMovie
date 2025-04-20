@@ -59,7 +59,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
     // navigation
     implementation("androidx.navigation:navigation-compose:2.7.6")
-    //viewModel
+    // viewModel
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
     // retrofit
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
@@ -76,4 +76,6 @@ dependencies {
     kapt("com.google.dagger:hilt-compiler:2.44")
     kapt("androidx.hilt:hilt-compiler:1.1.0")
     implementation("androidx.hilt:hilt-navigation-compose:1.1.0")
+    // icons
+    implementation("androidx.compose.material:material-icons-extended:<version>")
 }

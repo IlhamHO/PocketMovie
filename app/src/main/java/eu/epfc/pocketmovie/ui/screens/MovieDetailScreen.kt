@@ -47,8 +47,7 @@ fun MovieDetailScreen(movieViewModel: MovieViewModel, modifier: Modifier){
     }
 
     Surface( modifier = Modifier.fillMaxSize()) {
-        Column()
-        {
+        Column{
 
             Column {
                 movie?.let { PicassoImage(url = it.fullBackdropPath, modifier = Modifier.fillMaxWidth().height(230.dp)) }
