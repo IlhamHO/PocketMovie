@@ -6,7 +6,7 @@ import eu.epfc.pocketmovie.data.network.MovieDto
 import eu.epfc.pocketmovie.model.Movie
 
 
-fun MovieDto.toMovieEntity() : MovieEntity{
+fun MovieDto.toMovieEntity(isFavorite: Boolean = false) : MovieEntity{
     return MovieEntity(
         id = id ?: -1,
         title = title ?: "",
@@ -20,13 +20,14 @@ fun MovieDto.toMovieEntity() : MovieEntity{
         original_language = original_language ?: "",
         original_title = original_title ?: "",
         popularity = popularity ?: 0.0,
-        video = video ?: false
+        video = video ?: false,
+        isFavorite = isFavorite
     )
 
 }
 
 
-fun MovieDetailDto.toMovieEntity() : MovieEntity {
+fun MovieDetailDto.toMovieEntity(isFavorite: Boolean = false) : MovieEntity {
     return MovieEntity(
         id = id,
         title = title,
@@ -41,7 +42,8 @@ fun MovieDetailDto.toMovieEntity() : MovieEntity {
         original_title = original_title ?: "",
         popularity = popularity ?: 0.0,
         video = video ?: false,
-        genres = genres.map { it.name })
+        genres = genres.map { it.name },
+        isFavorite = isFavorite)
 }
 
 

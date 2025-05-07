@@ -110,12 +110,8 @@ fun MovieItem(movie: Movie, onClick: () -> Unit, isGrid: Boolean, modifier: Modi
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
-
+            }
         }
-
-    }
-
-
     }
 }
 

@@ -1,160 +1,180 @@
 package eu.epfc.pocketmovie.model
 
 import android.content.Context
-import android.util.Log
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
 import eu.epfc.pocketmovie.data.database.MovieDatabase
 import eu.epfc.pocketmovie.data.network.MovieService
 import eu.epfc.pocketmovie.utils.Constants
+import eu.epfc.pocketmovie.utils.Resource
 import eu.epfc.pocketmovie.utils.toMovie
 import eu.epfc.pocketmovie.utils.toMovieEntity
-
-enum class MovieResult() {
-    SUCCESS,
-    ERROR,
-    LOADING;
-}
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
 
 object MovieRepository {
-    var movieApi = MovieService.movieClient
+    private var movieApi = MovieService.movieClient
     private var movieDatabase: MovieDatabase? = null
-    val fetchResult = mutableStateOf(MovieResult.LOADING)
-    var movieList: MutableState<List<Movie>> = mutableStateOf(listOf())
 
-    // Initialisation de la base de données
+    // Initializing DB
     fun initDatabase(context: Context) {
         if (movieDatabase == null) {
             movieDatabase = MovieDatabase.getInstance(context)
         }
     }
 
-    suspend fun getMovieList(page: Int): List<Movie> {
-        fetchResult.value = MovieResult.LOADING
-        if (page == 1) {
-            val movieListFromDB = movieDatabase?.let { theDatabase ->
-                theDatabase.movieDao().getMovieList()
+    // Get movie list function
+    fun getMovieList(page: Int): Flow<Resource<List<Movie>>>  = flow {
+        // Emit the state loading to true
+        emit(Resource.Loading(true))
+        try {
+            // Get movies from DB
+            val movieListFromDB = movieDatabase?.movieDao()?.getMovieList()
+
+            // Get movies from api
+            val movieListFromApi = try {
+                movieApi.getPopularMovies(page, Constants.API_KEY)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                emit(Resource.Error(message = "Error loading movies"))
+                return@flow
             }
-            if (!movieListFromDB.isNullOrEmpty()) {
-                movieList.value = movieListFromDB.map { movieEntity -> movieEntity.toMovie() }
-                return movieList.value
+
+            // We recover the value "isFavorite" from movies in DB and we update the new movie list that we get from Api with this value
+            val movieEntitiesFromApi = movieListFromApi.results.map { movieDto ->
+                val isAlreadyFavorite =
+                    movieDto.id?.let { movieDatabase?.movieDao()?.isInPocketList(it) }
+                        ?: false
+                movieDto.toMovieEntity(isFavorite = isAlreadyFavorite)
             }
-        }
 
-        return try{
-            val movieListFromApi = movieApi.getPopularMovies(page, Constants.API_KEY)
+            // We check if the content of the movie list from DB is different from what we get from Api
+            val forceFetchFromRemote =
+                movieListFromDB?.map { it.id }?.toSet() != movieEntitiesFromApi.map { it.id }.toSet()
 
-            val movieEntityList =
-                movieListFromApi.results.map { movieDto -> movieDto.toMovieEntity() }
-
-            // Sauvegarde de la liste movies dans local database
-            movieDatabase?.movieDao()?.upsertMovieList(movieEntityList)
-
-            movieList.value = movieEntityList.map { movieEntity -> movieEntity.toMovie() }
-
-            fetchResult.value = MovieResult.SUCCESS
-            movieList.value
-
+            // Get movie list from Api in case our DB is empty or if there is update in api
+            if (!movieListFromDB.isNullOrEmpty() && !forceFetchFromRemote) {
+                // Emit the state success with data
+                emit(Resource.Success(movieListFromDB.map { movieEntity -> movieEntity.toMovie() }))
+            } else {
+                // Saving movies in the local DB
+                movieDatabase?.movieDao()?.upsertMovieList(movieEntitiesFromApi)
+                // Emit the state success with data
+                emit(Resource.Success(movieEntitiesFromApi.map { movieEntity -> movieEntity.toMovie() }))
+            }
         } catch (e: Exception) {
-            Log.e("MovieRepository", "Error while fetching movies", e)
-            fetchResult.value = MovieResult.ERROR
-            listOf()
+            e.printStackTrace()
+            // Emit the state error with the appropriate message
+            emit(Resource.Error(message = "Error loading movies"))
         }
     }
 
-    suspend fun getMovieDetails(movieId: Int): Movie? {
-        fetchResult.value = MovieResult.LOADING
+    // Get movie details function
+    fun getMovieDetails(movieId: Int): Flow<Resource<Movie>> = flow {
+        // Emit the state loading to true
+        emit(Resource.Loading(true))
         val movieFromDB = movieDatabase?.movieDao()?.getMovieById(movieId)
-        if (movieFromDB != null && movieFromDB.genres.isNotEmpty()) {
-            fetchResult.value = MovieResult.SUCCESS
-            return movieFromDB.toMovie()
-        }
-
-        return try {
+        try {
             val movieDetailDto = movieApi.getMovieDetail(movieId, Constants.API_KEY)
-            val movieEntity = movieDetailDto.toMovieEntity()
+            var movieEntity = movieDetailDto.toMovieEntity()
 
-            // Sauvegarde du film dans la base de données locale
+            // Checking if the current movie is favorite and keep its state
+            if (movieFromDB != null) {
+                movieEntity = movieEntity.copy(isFavorite = movieFromDB.isFavorite)
+            }
+
+            // Saving movies in the local DB
             movieDatabase?.movieDao()?.upsertMovie(movieEntity)
-
-            fetchResult.value = MovieResult.SUCCESS
-            movieEntity.toMovie()
+            // Emit the state success with data
+            emit(Resource.Success(movieEntity.toMovie()))
         } catch (e: Exception) {
-            Log.e("MovieRepository", "Error while fetching movie", e)
-            fetchResult.value = MovieResult.ERROR
-            null
+            e.printStackTrace()
+            // Emit the state error with the appropriate message
+            emit(Resource.Error(message = "Error loading movies"))
         }
     }
 
-    suspend fun getPocketList(): List<Movie>{
-        fetchResult.value = MovieResult.LOADING
-        return try {
+   // Get pocket movie list function
+   fun getPocketList(): Flow<Resource<List<Movie>>>  = flow {
+        try {
             val pocketFromDB = movieDatabase?.movieDao()?.getPocketList()
-            fetchResult.value = MovieResult.SUCCESS
+
             if (pocketFromDB != null) {
-                return pocketFromDB.map { pocketMovie -> pocketMovie.toMovie() }
+                // Emit the state success with data (pocket list)
+                emit(Resource.Success(pocketFromDB.map { it.toMovie() }))
             }else{
-                listOf()
+                // Emit the state success with data (empty list)
+                emit(Resource.Success(listOf()))
             }
         } catch (e: Exception) {
-            Log.e("MovieRepository", "Error while fetching movie", e)
-            fetchResult.value = MovieResult.ERROR
-            listOf()
+            e.printStackTrace()
+            // Emit the state error with the appropriate message
+            emit(Resource.Error(message = "Error loading pocket list"))
         }
-    }
+   }
 
-    suspend fun toggleMoviePocket(movie: Movie) {
-        fetchResult.value = MovieResult.LOADING
-        try{
+    // Toggle movie function
+    fun toggleMoviePocket(movie: Movie) :  Flow<Resource<Movie>> = flow  {
+        try {
+            // Get the current value of "isFavorite" of the selected movie
             val currentFavoriteState = movieDatabase?.movieDao()?.isInPocketList(movie.id)
-            currentFavoriteState?.let {
-                movieDatabase?.movieDao()?.updateMovieFavoriteStatus(movie.id, !currentFavoriteState)
-                movieDatabase?.movieDao()?.upsertMovie(movie = movie.toMovieEntity())
-            }
-            fetchResult.value = MovieResult.SUCCESS
-        }catch (e: Exception){
-            Log.e("MovieRepository", "Error while toggling movie", e)
-            fetchResult.value = MovieResult.ERROR
+
+            // Update the movie with the new value of "isFavorite"
+            currentFavoriteState?.let { currentState ->
+                val updatedMovie = movie.copy(isFavorite = !currentState)
+                movieDatabase?.movieDao()?.upsertMovie(movie = updatedMovie.toMovieEntity())
+                // Emit the state success with data
+                emit(Resource.Success(updatedMovie))
+            }?: emit(Resource.Error("Movie not found in DB"))
+
+        } catch (e: Exception){
+            e.printStackTrace()
+            // Emit the state error with the appropriate message
+            emit(Resource.Error(message = "Error while toggling movie"))
         }
     }
 
-    suspend fun getFilteredMovieList(searchKey: String): List<Movie> {
-        fetchResult.value = MovieResult.LOADING
+   // Get the filtered movie list function
+   fun getFilteredMovieList(searchKey: String): Flow<Resource<List<Movie>>>  = flow {
+        // Wrapping the value of searchKey so that we can used in the query
         val pattern = "%${searchKey}%"
-        return try {
+        try {
+            // Get the filtered movie(s)
             val filtered = movieDatabase?.movieDao()?.findMovieByTitle(pattern)
-            fetchResult.value = MovieResult.SUCCESS
-            filtered?.map { it.toMovie() } ?: listOf()
+            // Emit the state success with data
+            emit(Resource.Success(filtered?.map { it.toMovie() } ?: listOf()))
         } catch (e: Exception) {
-            Log.e("MovieRepository", "Error while filtering movie", e)
-            fetchResult.value = MovieResult.ERROR
-            listOf()
+            e.printStackTrace()
+            // Emit the state error with the appropriate message
+            emit(Resource.Error(message = "Error while filtering movie"))
         }
     }
 
-    suspend fun getFilteredPocketList(searchKey: String): List<Movie> {
-        fetchResult.value = MovieResult.LOADING
+    // Get the filtered pocket list function
+    fun getFilteredPocketList(searchKey: String): Flow<Resource<List<Movie>>>  = flow {
+        // Wrapping the value of searchKey so that we can used in the query
         val pattern = "%${searchKey}%"
-        return try {
+        try {
+            // Get the filtered pocket movie(s)
             val filtered = movieDatabase?.movieDao()?.findPocketByTitle(pattern)
-            Log.d("MovieDao", "Searching result: $filtered")
-            fetchResult.value = MovieResult.SUCCESS
-            filtered?.map { it.toMovie() } ?: listOf()
+            // Emit the state success with data
+            emit(Resource.Success(filtered?.map { it.toMovie() } ?: listOf()))
         } catch (e: Exception) {
-            Log.e("MovieRepository", "Error while filtering pocket movie", e)
-            fetchResult.value = MovieResult.ERROR
-            listOf()
+            e.printStackTrace()
+            // Emit the state error with the appropriate message
+            emit(Resource.Error(message = "Error while filtering pocket movie"))
         }
     }
 
-    suspend fun getMoviesFromDB(): List<Movie> {
-        return try {
+    // Get the movie list from DB function
+    fun getMoviesFromDB(): Flow<Resource<List<Movie>>>  = flow {
+        try {
             val moviesFromDB = movieDatabase?.movieDao()?.getMovieList() ?: emptyList()
-            moviesFromDB.map { it.toMovie() }
+            // Emit the state success with data
+            emit(Resource.Success(moviesFromDB.map { it.toMovie() }))
         } catch (e: Exception) {
-            Log.e("MovieRepository", "Error fetching all movies", e)
-            emptyList()
+            e.printStackTrace()
+            // Emit the state error with the appropriate message
+            emit(Resource.Error(message = "Error fetching movies from DB"))
         }
     }
 }

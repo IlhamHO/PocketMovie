@@ -2,4 +2,10 @@
 <resources>
 
     <style name="Theme.PocketMovie" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.SplashScreen" parent="Theme.PocketMovie" >
+        <item name="windowSplashScreenBackground">@color/dark_cyan_blue</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/tmdb_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.PocketMovie</item>
+    </style>
 </resources>

@@ -10,11 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,8 +30,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,20 +49,28 @@ import androidx.navigation.compose.rememberNavController
 import eu.epfc.pocketmovie.R
 import eu.epfc.pocketmovie.viewModel.MovieViewModel
 import eu.epfc.pocketmovie.utils.NavigationBar
+import eu.epfc.pocketmovie.viewModel.MovieDetailViewModel
+import eu.epfc.pocketmovie.viewModel.MovieDetailViewModelFactory
 import eu.epfc.pocketmovie.viewModel.MovieViewModelFactory
+import eu.epfc.pocketmovie.viewModel.PocketViewModel
+
 
 @Composable
 fun MainScreen(){
     val context = LocalContext.current.applicationContext
-    val viewModelFactory = MovieViewModelFactory(context)
-    val movieViewModel: MovieViewModel = viewModel(factory = viewModelFactory)
+    val movieViewModelFactory = MovieViewModelFactory(context)
+    val movieViewModel: MovieViewModel = viewModel(factory = movieViewModelFactory)
+    val pocketViewModel: PocketViewModel = viewModel()
+
     val navController = rememberNavController()
-    val isPocketView: MutableState<Boolean> = remember { mutableStateOf(false)}
-    val isSearching: MutableState<Boolean> = remember { mutableStateOf(false) }
+    val isSearching: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) }
+    val isGrid: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) }
+    var movieId by rememberSaveable { mutableIntStateOf(-1) }
+
 
     Scaffold(
-        topBar = {PocketMovieAppBar(navController, isSearching, isPocketView, movieViewModel, context)},
-        bottomBar = { PocketMovieBottomBar(navController, isPocketView)}
+        topBar = {PocketMovieAppBar(navController, isSearching, movieViewModel,pocketViewModel, context)},
+        bottomBar = { PocketMovieBottomBar(navController, isSearching, movieViewModel, pocketViewModel)}
     ) { innerPadding ->
         NavHost(
             navController = navController,
@@ -70,44 +78,46 @@ fun MainScreen(){
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(route = NavigationBar.RecentMovies.route) {
-                MovieListScreen(movieViewModel = movieViewModel,
+                MovieListScreen(
+                    movieViewModel = movieViewModel,
                                 onMovieClick = { movie ->
                                     Log.d("Navigation", "Navigating to details with movieId: ${movie.id}")
-
-                                     navController.navigate(NavigationBar.MovieDetails.createRoute(movie.id))
+                                    movieId = movie.id
+                                    navController.navigate(NavigationBar.MovieDetails.createRoute(movie.id))
                                 },
-                                isPocketView = isPocketView.value,
                                 isSearching = isSearching.value,
+                                isGrid = isGrid,
                                 modifier = Modifier.padding(5.dp))
             }
             composable(route = NavigationBar.PocketMovies.route) {
-                LaunchedEffect(Unit) {
-                    movieViewModel.getPocketList()
-                }
-                MovieListScreen(movieViewModel = movieViewModel,
-                                onMovieClick = { movie ->
-                                    Log.d("Navigation", "Navigating to details with movieId: ${movie.id}")
-
-                                    navController.navigate(NavigationBar.MovieDetails.createRoute(movie.id))
-                                },
-                                isPocketView =  isPocketView.value,
+                PocketListScreen(pocketViewModel = pocketViewModel,
+                                 onMovieClick = { movie ->
+                                     Log.d("Navigation", "Navigating to details with movieId: ${movie.id}")
+                                     movieId = movie.id
+                                     navController.navigate(NavigationBar.MovieDetails.createRoute(movie.id))
+                                 },
                                 isSearching = isSearching.value,
-                                modifier = Modifier.padding(5.dp))
+                                isGrid = isGrid)
             }
             composable(route = NavigationBar.MovieDetails.route){
-                MovieDetailScreen(movieViewModel = movieViewModel,modifier = Modifier.padding(5.dp))
+
+                val movieDetailViewModelFactory = MovieDetailViewModelFactory(movieId)
+                val movieDetailViewModel: MovieDetailViewModel = viewModel(factory = movieDetailViewModelFactory)
+
+                MovieDetailScreen( movieDetailViewModel = movieDetailViewModel,
+                                   pocketViewModel = pocketViewModel,
+                                   modifier = Modifier.padding(5.dp))
             }
             composable(route = NavigationBar.About.route) {
                 AboutScreen()
             }
         }
     }
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Boolean>, isPocketView: MutableState<Boolean>, movieViewModel: MovieViewModel, context: Context){
+fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Boolean>, movieViewModel: MovieViewModel, pocketViewModel: PocketViewModel, context: Context){
     var text by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf(false) }
 
@@ -116,26 +126,34 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
 
     val isInDetailOrAbout = currentRoute == NavigationBar.MovieDetails.route ||
                             currentRoute == NavigationBar.About.route
+
+    val isInPocket = currentRoute == NavigationBar.PocketMovies.route
+
+    val isInRecentMovies = currentRoute == NavigationBar.RecentMovies.route
+
+    val isInDetailMovie = currentRoute == NavigationBar.MovieDetails.route
+
     LaunchedEffect(isSearching.value) {
         if (isSearching.value) {
             text = ""
         }
     }
-    if (isSearching.value) {
+    if (isSearching.value && !isInDetailMovie) {
         Row(verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.fillMaxWidth().height(100.dp).background(Color.Black))
         {
             IconButton( onClick = { isSearching.value = false
-                                    isPocketView.value = false
-                                    navController.navigate(NavigationBar.RecentMovies.route) {
-                                        popUpTo(NavigationBar.RecentMovies.route) { inclusive = true }
-                                        launchSingleTop = true
+                                    if(isInPocket){
+                                        navController.navigate(NavigationBar.PocketMovies.route)
+                                    }
+                                    if(isInRecentMovies){
+                                        navController.navigate(NavigationBar.RecentMovies.route)
                                     }
             },
                 modifier = Modifier.align(Alignment.CenterVertically)) {
                 Icon(
-                    imageVector = Icons.Outlined.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = "navigate to MainScreen"
                 )
             }
@@ -145,12 +163,19 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
                 query = text,
                 onQueryChange = {
                     text = it
-                    movieViewModel.updateSearchQuery(it, isPocketView.value)
+                    if(isInPocket) pocketViewModel.updateSearchQuery(it)
+                    if(isInRecentMovies) movieViewModel.updateSearchQuery(it)
                 },
                 onSearch = {
                     if (text.isNotBlank()) {
-                        movieViewModel.searchQuery.value = text
-                        movieViewModel.updateSearchQuery(text, isPocketView.value)
+                        if(isInPocket) {
+                            pocketViewModel.searchQuery.value = text
+                            pocketViewModel.updateSearchQuery(text)
+                        }
+                        if(isInRecentMovies) {
+                            movieViewModel.searchQuery.value = text
+                            movieViewModel.updateSearchQuery(text)
+                        }
                         expanded = false
                     } else {
                         Toast.makeText(context, "Enter the text", Toast.LENGTH_LONG).show()
@@ -178,16 +203,21 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
             modifier = Modifier.fillMaxWidth(),
             actions = {
                 if(!isSearching.value) {
-                    IconButton(onClick = {
-                                    isSearching.value = true
-                                    movieViewModel.updateSearchQuery("", isPocketView.value)
-                                },
-                                enabled = !isInDetailOrAbout )
-                    {
-                        Icon(
-                            imageVector = Icons.Filled.Search,
-                            contentDescription = "search movies"
+                    if(!isInDetailOrAbout) {
+                        IconButton(
+                            onClick = {
+                                isSearching.value = true
+
+                                if (isInPocket) pocketViewModel.updateSearchQuery("")
+                                if (isInRecentMovies) movieViewModel.updateSearchQuery("")
+                            }
                         )
+                        {
+                            Icon(
+                                imageVector = Icons.Filled.Search,
+                                contentDescription = "search movies"
+                            )
+                        }
                     }
                 }
                 IconButton(onClick = { navController.navigate(NavigationBar.About.route) }) {
@@ -202,25 +232,43 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
 }
 
 @Composable
-fun PocketMovieBottomBar(navController: NavController, isPocketView : MutableState<Boolean>){
+fun PocketMovieBottomBar(navController: NavController, isSearching: MutableState<Boolean>, movieViewModel: MovieViewModel, pocketViewModel: PocketViewModel){
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    NavigationBar(containerColor = Color.Black, contentColor = Color.White) {
-        NavigationBarItem(  selected = currentRoute == NavigationBar.RecentMovies.route,
-                            onClick = { isPocketView.value = false
-                                        navController.navigate(NavigationBar.RecentMovies.route)},
-                            icon = {Icon( imageVector = Icons.Filled.PlayArrow,
-                                          contentDescription = "Recent Movies")},
-                            label = { Text("Recent Movies", color = Color.White) }
-        )
+    val isInDetailMovie = currentRoute == NavigationBar.MovieDetails.route
 
-        NavigationBarItem(  selected = currentRoute == NavigationBar.PocketMovies.route,
-                            onClick = { isPocketView.value = true
-                                        navController.navigate(NavigationBar.PocketMovies.route)},
-                            icon = { Icon( imageVector = Icons.Filled.Star,
-                                           contentDescription = "Pocket Movies")},
-                            label = { Text("Pocket", color = Color.White) }
-        )
+    if(!isSearching.value || isInDetailMovie) {
+        NavigationBar(containerColor = Color.Black, contentColor = Color.White) {
+            NavigationBarItem(selected = currentRoute == NavigationBar.RecentMovies.route,
+                onClick = {
+                    isSearching.value = false
+                    movieViewModel.updateSearchQuery("")
+                    navController.navigate(NavigationBar.RecentMovies.route)
+                },
+                icon = {
+                    Icon(
+                        imageVector = Icons.Filled.PlayArrow,
+                        contentDescription = "Recent Movies"
+                    )
+                },
+                label = { Text("Recent Movies", color = Color.White) }
+            )
+
+            NavigationBarItem(selected = currentRoute == NavigationBar.PocketMovies.route,
+                onClick = {
+                    isSearching.value = false
+                    pocketViewModel.updateSearchQuery("")
+                    navController.navigate(NavigationBar.PocketMovies.route)
+                },
+                icon = {
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = "Pocket Movies"
+                    )
+                },
+                label = { Text("Pocket", color = Color.White) }
+            )
+        }
     }
 }

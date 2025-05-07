@@ -1,6 +1,8 @@
 package eu.epfc.pocketmovie.viewModel
 
+
 import android.content.Context
+import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -8,96 +10,127 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import eu.epfc.pocketmovie.model.Movie
 import eu.epfc.pocketmovie.model.MovieRepository
+import eu.epfc.pocketmovie.utils.Resource
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class MovieViewModel(context: Context) : ViewModel() {
+class MovieViewModel(context : Context) : ViewModel() {
     private val repository : MovieRepository = MovieRepository
-    private var currentPage = 1
-    var popularMovieList: MutableState<List<Movie>> = mutableStateOf(listOf())
-    var pocketMovieList: MutableState<List<Movie>> = mutableStateOf(listOf())
+    var movieList: MutableState<List<Movie>> = mutableStateOf(listOf())
     var filteredMovieList: MutableState<List<Movie>> = mutableStateOf(listOf())
-    var moviesDB: MutableState<List<Movie>> = mutableStateOf(listOf())
-    var selectedMovie : MutableState<Movie?> = mutableStateOf(null)
-    var isPocket: MutableState<Boolean> = mutableStateOf(false)
+    private var moviesDB: MutableState<List<Movie>> = mutableStateOf(listOf())
     val searchQuery: MutableState<String> = mutableStateOf("")
+    private val _moviesUiState = MutableStateFlow<Resource<List<Movie>>>(Resource.Loading())
+    val moviesUiState: StateFlow<Resource<List<Movie>>> = _moviesUiState.asStateFlow()
 
+    private var currentPage = 1
 
     init {
         viewModelScope.launch {
             repository.initDatabase(context)
             getMovieList()
-            getPocketList()
             getMoviesFromDB()
         }
     }
 
     private fun getMovieList(){
         viewModelScope.launch {
-            popularMovieList.value = repository.getMovieList(currentPage)
+            repository.getMovieList(currentPage).collect { resource ->
+                when(resource) {
+                    is Resource.Loading -> {
+                        _moviesUiState.value = resource
+                    }
+                    is Resource.Success -> {
+                        movieList.value = resource.data ?: emptyList()
+                        _moviesUiState.value = Resource.Success(data = movieList.value)
+                    }
+                    is Resource.Error -> {
+                        _moviesUiState.value = Resource.Error(resource.message ?: "Error loading movies")
+                    }
+                }
+            }
         }
     }
 
     fun loadNextPage(){
         currentPage++
         viewModelScope.launch {
-            val newMovies = repository.getMovieList(currentPage)
-            popularMovieList.value += newMovies
-        }
-    }
-
-    fun getMovieDetails(movieId: Int, onLoaded: () -> Unit){
-        viewModelScope.launch {
-            val movie = repository.getMovieDetails(movieId)
-            selectedMovie.value = movie
-            isPocket.value = movie?.isFavorite ?: false
-            onLoaded()
-        }
-    }
-
-    fun toggleMoviePocket(movie: Movie){
-        viewModelScope.launch {
-            repository.toggleMoviePocket(movie)
-            getPocketList()
-        }
-    }
-
-    fun getPocketList(){
-        viewModelScope.launch {
-            pocketMovieList.value = repository.getPocketList()
-        }
-    }
-
-    fun updateSearchQuery(query: String, isPocketView: Boolean) {
-        searchQuery.value = query
-        filterMovies(query, isPocketView)
-    }
-
-    private fun filterMovies(searchKey: String, isPocketView: Boolean) {
-        viewModelScope.launch {
-            if (searchKey.isBlank()) {
-                filteredMovieList.value = if (isPocketView){
-                    pocketMovieList.value
-                } else {
-                    moviesDB.value
-                }
-            } else {
-                filteredMovieList.value = if (isPocketView) {
-                    repository.getFilteredPocketList(searchKey.lowercase())
-                } else {
-                    repository.getFilteredMovieList(searchKey.lowercase())
+            repository.getMovieList(currentPage).collect { resource ->
+                when(resource) {
+                    is Resource.Loading -> {
+                        Log.d("MovieViewModel", "loading next page movie list ")
+                    }
+                    is Resource.Success -> {
+                        movieList.value += resource.data ?: emptyList()
+                        _moviesUiState.value = Resource.Success(data = movieList.value)
+                    }
+                    is Resource.Error -> {
+                        _moviesUiState.value = Resource.Error(resource.message ?: "Error loading movies")
+                    }
                 }
             }
         }
     }
 
+    fun updateSearchQuery(query: String) {
+        searchQuery.value = query
+        filterMovies(query)
+    }
 
-    private fun getMoviesFromDB() {
+    private fun filterMovies(searchKey: String) {
         viewModelScope.launch {
-            moviesDB.value = repository.getMoviesFromDB()
-            filteredMovieList.value = moviesDB.value
+            if (searchKey.isBlank()) {
+                filteredMovieList.value = moviesDB.value
+                _moviesUiState.value = Resource.Success(data = moviesDB.value)
+            } else {
+                repository.getFilteredMovieList(searchKey.lowercase()).collect { resource ->
+                    when (resource) {
+                        is Resource.Loading -> {
+                            Log.d("MovieViewModel", "loading filtered movie list ")
+                        }
+
+                        is Resource.Success -> {
+                            filteredMovieList.value = resource.data ?: emptyList()
+                            _moviesUiState.value =
+                                Resource.Success(data = filteredMovieList.value)
+                        }
+
+                        is Resource.Error -> {
+                            _moviesUiState.value = Resource.Error(
+                                resource.message ?: "Error loading filtered movie list"
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 
+    private fun getMoviesFromDB() {
+            viewModelScope.launch {
+                    repository.getMoviesFromDB().collect { resource ->
+                    when (resource) {
+                        is Resource.Loading -> {
+                            Log.d("PocketViewModel", "loading movie list from DB")
+                        }
+
+                        is Resource.Success -> {
+                            moviesDB.value = resource.data ?: emptyList()
+                          //  filteredMovieList.value = moviesDB.value
+                            _moviesUiState.value = Resource.Success(data = moviesDB.value)
+                        }
+
+                        is Resource.Error -> {
+                            _moviesUiState.value = Resource.Error(
+                                resource.message ?: "Error loading loading movie list from DB"
+                            )
+                        }
+                    }
+                }
+            }
+    }
 }
 
 class MovieViewModelFactory(private val context: Context) : ViewModelProvider.Factory {
