@@ -83,4 +83,6 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended:1.5.4")
     // SplashScreen
     implementation("androidx.core:core-splashscreen:1.0.0")
+    // LifeCycle
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 }

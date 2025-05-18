@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import eu.epfc.pocketmovie.model.Movie
 import eu.epfc.pocketmovie.ui.components.PicassoImage
@@ -47,16 +48,7 @@ import eu.epfc.pocketmovie.viewModel.PocketViewModel
 @Composable
 fun MovieDetailScreen(movieDetailViewModel: MovieDetailViewModel, pocketViewModel: PocketViewModel, modifier: Modifier){
 
-    var uiState by remember { mutableStateOf<Resource<Movie>>(Resource.Loading()) }
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    LaunchedEffect(Unit) {
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED){
-            movieDetailViewModel.movieUiState.collect { state ->
-                uiState = state
-            }
-        }
-    }
+    val uiState by movieDetailViewModel.movieUiState.collectAsStateWithLifecycle()
 
     when (val state = uiState) {
         is Resource.Loading -> {

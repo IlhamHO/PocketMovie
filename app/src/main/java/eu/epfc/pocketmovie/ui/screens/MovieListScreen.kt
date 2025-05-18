@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import eu.epfc.pocketmovie.model.Movie
 import eu.epfc.pocketmovie.ui.components.MovieItem
@@ -50,16 +51,7 @@ fun MovieListScreen(
     modifier: Modifier = Modifier
 ) {
 
-    var uiState by remember { mutableStateOf<Resource<List<Movie>>>(Resource.Loading()) }
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    LaunchedEffect(Unit) {
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED){
-            movieViewModel.moviesUiState.collect { state ->
-                uiState = state
-            }
-        }
-    }
+    val uiState by movieViewModel.moviesUiState.collectAsStateWithLifecycle()
 
     when (val state = uiState) {
         is Resource.Loading -> {

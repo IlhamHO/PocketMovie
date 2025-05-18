@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.epfc.pocketmovie.model.Movie
 import eu.epfc.pocketmovie.ui.components.MovieItem
 import eu.epfc.pocketmovie.utils.Resource
@@ -44,7 +45,7 @@ fun PocketListScreen(
         pocketViewModel.reload()
     }
 
-    val uiState by pocketViewModel.moviesUiState.collectAsState()
+    val uiState by pocketViewModel.moviesUiState.collectAsStateWithLifecycle()
 
     when(uiState) {
         is Resource.Loading -> {
