@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,6 +26,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.epfc.pocketmovie.model.Movie
@@ -70,8 +72,8 @@ fun PocketListScreen(
             Surface(modifier = Modifier.fillMaxSize()) {
                 Scaffold(
                     floatingActionButton = {
-                        FloatingActionButton(onClick = { isGrid.value = !isGrid.value }) {
-                            Icon(if(isGrid.value) Icons.Default.List else Icons.Default.GridView, contentDescription = "Switch list")
+                        FloatingActionButton(onClick = { isGrid.value = !isGrid.value }, containerColor = MaterialTheme.colorScheme.primary) {
+                            Icon(if(isGrid.value) Icons.Default.List else Icons.Default.GridView, contentDescription = "Switch list", tint = MaterialTheme.colorScheme.secondary )
                         }
                     }
                 ) { innerPadding ->

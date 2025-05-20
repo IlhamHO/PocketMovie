@@ -79,7 +79,7 @@ fun MovieDetailScreen(movieDetailViewModel: MovieDetailViewModel, pocketViewMode
                     movie?.let {
                         Text( text = it.title.uppercase(),
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.padding(start = 10.dp)
                         )
                     }
@@ -109,7 +109,7 @@ fun MovieDetailScreen(movieDetailViewModel: MovieDetailViewModel, pocketViewMode
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.End)
                     {
-                        Box(modifier = Modifier.border(width = 3.dp, color = Color.White, shape = RoundedCornerShape(4.dp))
+                        Box(modifier = Modifier.border(width = 3.dp, color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(4.dp))
                             .size(20.dp,20.dp)
                             .padding(5.dp))
                         {
@@ -124,7 +124,7 @@ fun MovieDetailScreen(movieDetailViewModel: MovieDetailViewModel, pocketViewMode
                                 }
                             )
                         }
-                        Text(text = "Pocket", color = Color.White, modifier = Modifier.padding(8.dp), fontWeight = FontWeight.Bold)
+                        Text(text = "Pocket", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(8.dp), fontWeight = FontWeight.Bold)
                     }
                 }
             }

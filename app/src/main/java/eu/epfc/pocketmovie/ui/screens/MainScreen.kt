@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -66,7 +67,6 @@ fun MainScreen(){
     val isSearching: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) }
     val isGrid: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) }
     var movieId by rememberSaveable { mutableIntStateOf(-1) }
-
 
     Scaffold(
         topBar = {PocketMovieAppBar(navController, isSearching, movieViewModel,pocketViewModel, context)},
@@ -126,6 +126,8 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
 
     val isInDetailOrAbout = currentRoute == NavigationBar.MovieDetails.route ||
                             currentRoute == NavigationBar.About.route
+
+    val isInAbout = currentRoute == NavigationBar.About.route
 
     val isInPocket = currentRoute == NavigationBar.PocketMovies.route
 
@@ -223,7 +225,8 @@ fun PocketMovieAppBar(navController: NavController, isSearching: MutableState<Bo
                 IconButton(onClick = { navController.navigate(NavigationBar.About.route) }) {
                     Icon(
                         imageVector = Icons.Outlined.Info,
-                        contentDescription = "navigate to AboutScreen"
+                        contentDescription = "navigate to AboutScreen",
+                        tint = if(isInAbout) MaterialTheme.colorScheme.secondary else Color.White
                     )
                 }
             }
@@ -237,6 +240,8 @@ fun PocketMovieBottomBar(navController: NavController, isSearching: MutableState
     val currentRoute = navBackStackEntry?.destination?.route
 
     val isInDetailMovie = currentRoute == NavigationBar.MovieDetails.route
+    val isInRecentMovies = currentRoute == NavigationBar.RecentMovies.route
+    val isInPocketMovies = currentRoute == NavigationBar.PocketMovies.route
 
     if(!isSearching.value || isInDetailMovie) {
         NavigationBar(containerColor = Color.Black, contentColor = Color.White) {
@@ -249,10 +254,11 @@ fun PocketMovieBottomBar(navController: NavController, isSearching: MutableState
                 icon = {
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
-                        contentDescription = "Recent Movies"
-                    )
+                        contentDescription = "Recent Movies",
+                        tint = if(isInRecentMovies) MaterialTheme.colorScheme.secondary else Color.White)
+
                 },
-                label = { Text("Recent Movies", color = Color.White) }
+                label = { Text("Recent Movies", color = if(isInRecentMovies) MaterialTheme.colorScheme.secondary else Color.White) }
             )
 
             NavigationBarItem(selected = currentRoute == NavigationBar.PocketMovies.route,
@@ -264,10 +270,11 @@ fun PocketMovieBottomBar(navController: NavController, isSearching: MutableState
                 icon = {
                     Icon(
                         imageVector = Icons.Filled.Star,
-                        contentDescription = "Pocket Movies"
+                        contentDescription = "Pocket Movies",
+                        tint = if(isInPocketMovies) MaterialTheme.colorScheme.secondary else Color.White
                     )
                 },
-                label = { Text("Pocket", color = Color.White) }
+                label = { Text("Pocket",  color = if(isInPocketMovies) MaterialTheme.colorScheme.secondary else Color.White) }
             )
         }
     }

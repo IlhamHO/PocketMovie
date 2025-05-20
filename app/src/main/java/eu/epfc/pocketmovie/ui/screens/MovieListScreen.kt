@@ -78,8 +78,8 @@ fun MovieListScreen(
             Surface(modifier = Modifier.fillMaxSize(), color = Color.Transparent) {
                 Scaffold(
                     floatingActionButton = {
-                        FloatingActionButton(onClick = { isGrid.value = !isGrid.value }) {
-                            Icon(if(isGrid.value) Icons.Default.List else Icons.Default.GridView, contentDescription = "Switch list")
+                        FloatingActionButton(onClick = { isGrid.value = !isGrid.value }, containerColor = MaterialTheme.colorScheme.primary) {
+                            Icon(if(isGrid.value) Icons.Default.List else Icons.Default.GridView, contentDescription = "Switch list", tint = MaterialTheme.colorScheme.secondary )
                         }
                     }
                 ) { innerPadding ->

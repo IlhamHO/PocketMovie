@@ -43,7 +43,7 @@ fun MovieItem(movie: Movie, onClick: () -> Unit, isGrid: Boolean, modifier: Modi
             Column(
                 modifier = Modifier
                     .background(brush = Brush.linearGradient(
-                        colors = listOf(Color(0xFF443C68), Color(0xFF18122B)),
+                        colors = listOf(Color(0xFF01b4e4),  Color(0xFF052c65)),
                         start = Offset.Zero,
                         end = Offset.Infinite
                     )),
@@ -63,7 +63,7 @@ fun MovieItem(movie: Movie, onClick: () -> Unit, isGrid: Boolean, modifier: Modi
                     text = movie.title,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.secondary,
                     textAlign = TextAlign.Center,
                     maxLines = 2
                 )
@@ -79,7 +79,7 @@ fun MovieItem(movie: Movie, onClick: () -> Unit, isGrid: Boolean, modifier: Modi
                 .fillMaxWidth()
                 .height(150.dp)
                 .background(brush = Brush.linearGradient(
-                    colors = listOf(Color(0xFF443C68), Color(0xFF18122B)),
+                    colors = listOf(Color(0xFF01b4e4),  Color(0xFF052c65)),
                     start = Offset.Zero,
                     end = Offset.Infinite
                 )),
@@ -100,14 +100,16 @@ fun MovieItem(movie: Movie, onClick: () -> Unit, isGrid: Boolean, modifier: Modi
                     Text(
                         text = movie.title,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.secondary
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
                         text = "Rating : "+ String.format("%.1f", movie.vote_average),
-                        style = MaterialTheme.typography.bodyLarge
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }

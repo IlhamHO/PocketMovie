@@ -48,12 +48,13 @@ fun AboutScreen(){
         {
             Text(
                 text = stringResource(id = R.string.app_name),
-                style = MaterialTheme.typography.headlineLarge
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.secondary
             )
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Text(text = "version : $version")
+            Text(text = "version : $version", color = MaterialTheme.colorScheme.primary)
 
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -64,7 +65,7 @@ fun AboutScreen(){
         Button(
             onClick = { sendMail(context, mailTo) },
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp),
-            colors = ButtonDefaults.buttonColors(Color.Green, contentColor = Color.White),
+            colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.secondary, contentColor = Color.White),
             shape = RectangleShape
         )
         {
