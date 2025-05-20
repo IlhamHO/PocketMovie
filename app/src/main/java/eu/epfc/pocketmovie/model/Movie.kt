@@ -1,22 +1,26 @@
 package eu.epfc.pocketmovie.model
 
 data class Movie(
-    val adult: Boolean,
-    val backdrop_path: String,
-    //val genre_ids: List<Int>,
     val id: Int,
-    val original_language: String,
-    val original_title: String,
-    val overview: String,
-    val popularity: Double,
-    val poster_path: String,
-    val release_date: String,
     val title: String,
-    val video: Boolean,
+    val overview: String,
+    val poster_path: String?,
+    val backdrop_path: String?,
     val vote_average: Double,
-    val vote_count: Int
+    val release_date: String,
+    val vote_count: Int,
+    val adult: Boolean?,
+    val original_language: String?,
+    val original_title: String?,
+    val popularity: Double?,
+    val video: Boolean?,
+    val genres: List<String> = emptyList(),
+    val isFavorite: Boolean = false
 )
 {
     val fullPosterPath: String
         get() = "https://image.tmdb.org/t/p/w500/$poster_path"
+
+    val fullBackdropPath: String
+        get() = "https://image.tmdb.org/t/p/w500/$backdrop_path"
 }
